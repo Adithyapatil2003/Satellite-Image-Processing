@@ -1,0 +1,3 @@
+.venv/
+env_tf_2.18/
+models/model_100_epoch.h5

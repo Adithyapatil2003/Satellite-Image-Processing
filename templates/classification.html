@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Land Cover Classification</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body {
+            background: linear-gradient(to right, #1e6c72, #2a5298);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            height: 100vh;
+            padding: 20px;
+        }
+        h2 { font-size: 2.2rem; margin-bottom: 15px; }
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 25px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+        }
+        label { font-size: 1rem; font-weight: 500; display: block; margin-bottom: 10px; }
+        input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            text-align: center;
+            outline: none;
+            border: none;
+            cursor: pointer;
+        }
+        button {
+            background: #ff7eb3;
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+        button:hover { background: #ff4f8b; }
+
+        /* 🔄 Loading Spinner */
+        .loading-container {
+            display: none;
+            justify-content: center;
+            align-items: center;
+            margin-top: 20px;
+        }
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid white;
+            border-top: 4px solid transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* 🖼️ Uploaded Image */
+        .image-preview {
+            display: none;
+            margin-top: 20px;
+        }
+        .image-preview img {
+            max-width: 100%;
+            border-radius: 8px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <h2>🌍 Land Cover Classification</h2>
+
+    <div class="container">
+        <form id="upload-form" enctype="multipart/form-data">
+            <label for="file-input">Upload an Image:</label>
+            <input type="file" id="file-input" accept="image/*" required>
+            <button type="submit">Predict</button>
+        </form>
+
+        <!-- 🖼️ Uploaded Image Preview -->
+        <div class="image-preview" id="image-preview">
+            <h3>Uploaded Image:</h3>
+            <img id="preview-img" src="" alt="Uploaded Image">
+        </div>
+
+        <!-- 🔄 Loading Spinner -->
+        <div class="loading-container" id="loading-spinner">
+            <div class="spinner"></div>
+            <p>Processing...</p>
+        </div>
+
+        <!-- ✅ Only Prediction (Removed Confidence) -->
+        <h3>Predicted Class: <span id="prediction"></span></h3>
+    </div>
+
+    <script>
+        document.getElementById('file-input').addEventListener('change', function(event) {
+            let file = event.target.files[0];
+            if (file) {
+                let reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('preview-img').src = e.target.result;
+                    document.getElementById('image-preview').style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        document.getElementById('upload-form').addEventListener('submit', async function(event) {
+            event.preventDefault();
+
+            let fileInput = document.getElementById('file-input');
+            if (fileInput.files.length === 0) {
+                alert("Please select an image!");
+                return;
+            }
+
+            let formData = new FormData();
+            formData.append("file", fileInput.files[0]);
+
+            // 🔄 Show Loading Spinner
+            document.getElementById('loading-spinner').style.display = 'flex';
+            document.getElementById('prediction').innerText = "";
+
+            try {
+                let response = await fetch('/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                let result = await response.json();
+                console.log(result);  // Debugging: Check JSON output in browser console
+
+                // ✅ Hide Spinner and Show Results
+                document.getElementById('loading-spinner').style.display = 'none';
+
+                if (result.predicted_class) {
+                    document.getElementById('prediction').innerText = result.predicted_class;
+                } else {
+                    document.getElementById('prediction').innerText = "Error in prediction!";
+                }
+
+            } catch (error) {
+                console.error("Error:", error);
+                document.getElementById('prediction').innerText = "Prediction failed!";
+                document.getElementById('loading-spinner').style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

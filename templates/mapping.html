@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Land Cover Mapping</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body {
+            background: linear-gradient(to right, #1e6c72, #2a5298);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            height: 100vh;
+            padding: 20px;
+        }
+        h2 { font-size: 2.2rem; margin-bottom: 15px; }
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 25px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+        }
+        label { font-size: 1rem; font-weight: 500; display: block; margin-bottom: 10px; }
+        input[type="number"] {
+            width: 80px;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 16px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            text-align: center;
+            outline: none;
+            border: 1px solid white;
+        }
+        button {
+            background: #ff7eb3;
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+        button:hover { background: #ff4f8b; }
+        .image-container {
+            display: flex; justify-content: center; gap: 30px; margin-top: 40px; flex-wrap: wrap;
+        }
+        .image-container div {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+        }
+        .image-container img {
+            width: 256px;
+            height: auto;
+            border-radius: 8px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .image-container img:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <h2>🌍 Land Cover Mapping</h2>
+
+    <div class="container">
+        <form action="/mapping" method="POST">
+            <label for="image_index">Enter Image Number (1-30):</label>
+            <input type="number" name="image_index" min="1" max="30" required 
+                   value="{{ request.form['image_index'] if request.form.get('image_index') else '' }}">
+            <button type="submit">Process Image</button>
+        </form>
+    </div>
+
+    {% if selected_image and output_image %}
+        <div class="image-container">
+            <div>
+                <h3>Original Image</h3>
+                <img src="{{ selected_image }}" alt="Original Image">
+            </div>
+            <div>
+                <h3>Segmented Output</h3>
+                <img src="{{ output_image }}" alt="Segmented Image">
+            </div>
+        </div>
+    {% endif %}
+</body>
+</html>

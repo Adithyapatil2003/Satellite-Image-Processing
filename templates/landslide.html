@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Landslide Detection</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(to right, #1e6c72, #2a5298);
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      height: 100vh;
+      padding: 20px;
+    }
+
+    h2 {
+      font-size: 2.2rem;
+      margin-bottom: 15px;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 25px;
+      border-radius: 15px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+      text-align: center;
+      width: 90%;
+      max-width: 500px;
+    }
+
+    label {
+      font-size: 1rem;
+      font-weight: 500;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    input[type="file"] {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      text-align: center;
+      outline: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    button {
+      background: #ff7eb3;
+      color: white;
+      border: none;
+      padding: 12px 18px;
+      font-size: 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      background: #ff4f8b;
+    }
+
+    /* 📢 Output Section */
+    .output {
+      margin-top: 20px;
+      font-size: 1.2rem;
+      font-weight: 600;
+      text-align: center;
+      padding: 10px;
+      border-radius: 8px;
+    }
+
+    .success {
+      background: rgba(0, 255, 0, 0.3);
+    }
+
+    .error {
+      background: rgba(255, 0, 0, 0.3);
+    }
+  </style>
+</head>
+
+<body>
+  <h2>Landslide Detection</h2>
+
+  <div class="container">
+    <form action="/landslide-detect" method="POST" enctype="multipart/form-data">
+
+      <label for="fileUpload">Upload H5 File:</label>
+      <input type="file" name="file" id="fileUpload" accept=".h5" required>
+      <button type="submit">Analyze</button>
+    </form>
+
+    <!-- Model Output -->
+    {% if prediction %}
+    <div id="output" class="output success">
+      ✅ <strong>Prediction:</strong>
+      {{ prediction }} <br>
+      🎯 <strong>Confidence:</strong>
+      {{ mean_confidence}}
+    </div>
+    {% elif error %}
+    <div id="output" class="output error">
+      ❌
+      {{ error }}
+    </div>
+    {% endif %}
+    {% if image_path %}
+    <div class="image-preview">
+      <h3>Extracted Image</h3>
+      <img src="{{ image_path }}" alt="Extracted from H5 file">
+    </div>
+    {% endif %}
+  </div>
+</body>
+
+</html>

@@ -109,10 +109,9 @@
     <!-- Model Output -->
     {% if prediction %}
     <div id="output" class="output success">
-      ✅ <strong>Prediction:</strong>
+      <strong>Prediction:</strong>
       {{ prediction }} <br>
-      🎯 <strong>Confidence:</strong>
-      {{ mean_confidence}}
+      
     </div>
     {% elif error %}
     <div id="output" class="output error">

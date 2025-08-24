@@ -13,7 +13,7 @@ app = Flask(__name__)
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 UPLOAD_FOLDER = os.path.join(BASE_DIR, "static/uploads")
 RESULTS_FOLDER = os.path.join(BASE_DIR, "static/results")
-MODEL_FOLDER = os.path.join(BASE_DIR, "models/uttarkhand.h5")
+
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 os.makedirs(RESULTS_FOLDER, exist_ok=True)
 
@@ -64,6 +64,7 @@ def predict():
             ],
             capture_output=True,
             text=True,
+            encoding = "utf-8"
         )
 
         print("📊 Subprocess Output:\n", result.stdout)
@@ -146,11 +147,8 @@ def landslide_detect():
     env_python = os.path.join(BASE_DIR, "env_tf_2.18", "Scripts", "python.exe")
     
 
-
-    with h5py.File(MODEL_FOLDER, "r") as f:
-        print(f.keys())  # Check what’s inside
     try:
-        # ✅ Run landslide detection in env_tf_2.12
+        # ✅ Run landslide detection in env_tf_2.18
         result = subprocess.run(
             [
                 env_python,
@@ -159,7 +157,7 @@ def landslide_detect():
             ],
             capture_output=True,
             text=True,
-            encoding="utf-8"
+            encoding="utf-8-sig"
         )
 
         print("📊 Subprocess Output:\n", result.stdout)
